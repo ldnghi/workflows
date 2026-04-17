@@ -1,0 +1,33 @@
+name: 自动同步代码
+on:
+  schedule:
+    - cron: "0 */6 * * *"  # 每6小时自动同步一次
+  workflow_dispatch:      # 允许手动点一下运行
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 设置Git
+        run: |
+          git config --global user.name "ldnghi"
+          git config --global user.email "actions@github.com"
+
+      - name: 添加上游源
+        run: git remote add upstream https://github.com/ldnghi/workflows.git
+
+      - name: 拉取上游更新
+        run: git fetch upstream
+
+      - name: 合并更新
+        run: |
+          git checkout main
+          git merge upstream/main --allow-unrelated-histories -m "自动同步"
+
+      - name: 推送到自己仓库
+        run: git push origin main
